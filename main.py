@@ -22,12 +22,16 @@ def main():
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8") as f:
         f.write(LETTER)
-    # Self-check the gate: 1-700 chars, not only whitespace.
-    text = LETTER
+    # Self-check the gate on what actually landed on disk:
+    # 1-700 chars, not only whitespace, byte-identical round-trip.
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    assert text == LETTER, "gate failed: entry.txt differs from LETTER"
     n = len(text)
     assert 1 <= n <= 700, f"gate failed: {n} chars"
     assert text.strip(), "gate failed: blank entry"
-    print(f"Wrote {path}: {n} chars (gate <=700: OK)")
+    os.chmod(path, 0o644)
+    print(f"Wrote {path}: {n} chars, {len(text.encode('utf-8'))} bytes (gate <=700: OK)")
 
 if __name__ == "__main__":
     main()
